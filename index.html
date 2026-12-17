@@ -1,0 +1,253 @@
+ 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>CivicFix | Improve Your Community</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        .hero-actions {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 14px;
+            margin-top: 25px;
+        }
+
+        .hero-actions .button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            text-decoration: none;
+            box-sizing: border-box;
+        }
+
+        .view-issues-button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: fit-content;
+            padding: 12px 18px;
+            border: 2px solid #6941c6;
+            border-radius: 10px;
+            color: #6941c6;
+            background: white;
+            font-size: 14px;
+            font-weight: 600;
+            line-height: 1.2;
+            text-decoration: none;
+            white-space: nowrap;
+            box-sizing: border-box;
+            transition: all 0.2s ease;
+        }
+
+        .view-issues-button:hover {
+            background: #6941c6;
+            color: white;
+        }
+
+        /* Navigation links */
+        nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 14px;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 18px;
+        }
+
+        .nav-links a {
+            color: #6941c6;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+            transition: color 0.2s ease;
+        }
+
+        .nav-links a:hover {
+            color: #5130a5;
+        }
+
+        .nav-links .dashboard-link {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 9px 14px;
+            border: 1px solid #6941c6;
+            border-radius: 9px;
+            background: #f5f1ff;
+        }
+
+        .report-cta {
+            text-align: center;
+            margin: 35px auto 10px;
+            padding: 28px 20px;
+            background: #f5f1ff;
+            border: 1px solid #e8ddff;
+            border-radius: 18px;
+        }
+
+        .report-cta h2 {
+            color: #30205d;
+            margin: 0 0 10px;
+        }
+
+        .report-cta p {
+            color: #657085;
+            line-height: 1.7;
+            margin-bottom: 20px;
+        }
+
+        .report-cta a {
+            display: inline-block;
+            padding: 13px 22px;
+            background: #6941c6;
+            color: white;
+            text-decoration: none;
+            border-radius: 10px;
+            font-weight: 700;
+            transition: background 0.2s ease;
+        }
+
+        .report-cta a:hover {
+            background: #5130a5;
+        }
+
+        @media (max-width: 600px) {
+            nav {
+                align-items: flex-start;
+            }
+
+            .nav-links {
+                gap: 12px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .hero-actions {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <a href="/" class="logo" style="text-decoration: none;">
+            CivicFix.
+        </a>
+
+        <div class="nav-text">Building Better Communities</div>
+
+        <div class="nav-links">
+            <a href="{{ url_for('all_issues') }}">All Issues</a>
+
+            <a href="{{ url_for('report_issue') }}">Report an Issue</a>
+
+            <a href="{{ url_for('dashboard') }}" class="dashboard-link">
+                Admin Dashboard
+            </a>
+        </div>
+    </nav>
+
+    <main class="hero">
+        <section>
+            <span class="tag">COMMUNITY • ACTION • CHANGE</span>
+
+            <h1>
+                Your community.<br>
+                Your voice.<br>
+                <span>Our future.</span>
+            </h1>
+
+            <p class="description">
+                Help make your neighbourhood better. Report public
+                issues, share their locations, and track their progress
+                through one simple community platform.
+            </p>
+
+            <div class="hero-actions">
+                <a href="#issues" class="button">
+                    Explore CivicFix &rarr;
+                </a>
+
+                <a href="{{ url_for('all_issues') }}"
+                   class="view-issues-button">
+                    View All Issues &rarr;
+                </a>
+            </div>
+        </section>
+
+        <section class="panel" id="issues">
+            <h2>Issues we can solve together</h2>
+
+            <div class="issue">
+                <div class="issue-icon">🛣️</div>
+                <div>
+                    <strong>Damaged Roads</strong>
+                    <small>Safer streets for everyone</small>
+                </div>
+                <span class="status">Reportable</span>
+            </div>
+
+            <div class="issue">
+                <div class="issue-icon">💡</div>
+                <div>
+                    <strong>Broken Streetlights</strong>
+                    <small>Brighter and safer nights</small>
+                </div>
+                <span class="status">Reportable</span>
+            </div>
+
+            <div class="issue">
+                <div class="issue-icon">🗑️</div>
+                <div>
+                    <strong>Waste Management</strong>
+                    <small>Cleaner neighbourhoods</small>
+                </div>
+                <span class="status">Reportable</span>
+            </div>
+
+            <div class="issue">
+                <div class="issue-icon">💧</div>
+                <div>
+                    <strong>Water Leakage</strong>
+                    <small>Protecting essential resources</small>
+                </div>
+                <span class="status">Reportable</span>
+            </div>
+        </section>
+    </main>
+
+    <section class="report-cta">
+        <h2>Spotted a Community Problem?</h2>
+
+        <p>
+            Your report can help bring attention to local issues
+            and make your neighbourhood a better place.
+        </p>
+
+        <a href="{{ url_for('report_issue') }}">
+            + Report an Issue
+        </a>
+    </section>
+
+    <footer>
+        CivicFix &copy; 2026 — Small actions, meaningful change.
+    </footer>
+
+</body>
+</html>

@@ -1,0 +1,292 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Report an Issue | CivicFix</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        .report-container {
+            max-width: 850px;
+            margin: 45px auto;
+            padding: 0 22px;
+        }
+
+        .report-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .report-header h1 {
+            color: #30205d;
+            font-size: 38px;
+            margin-bottom: 12px;
+        }
+
+        .report-header p {
+            color: #657085;
+            line-height: 1.7;
+        }
+
+        .report-card {
+            background: white;
+            padding: 35px;
+            border-radius: 20px;
+            box-shadow: 0 12px 40px rgba(40, 25, 80, 0.09);
+            border: 1px solid #ece8f7;
+        }
+
+        /* Success message */
+        .success-message {
+            background: #ecfdf3;
+            border: 1px solid #a6f4c5;
+            color: #067647;
+            padding: 18px 20px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            line-height: 1.6;
+        }
+
+        .success-message strong {
+            font-size: 16px;
+        }
+
+        .success-message p {
+            margin: 6px 0 0;
+            font-size: 14px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 22px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+            margin-bottom: 22px;
+        }
+
+        .form-group.full-width {
+            grid-column: 1 / -1;
+        }
+
+        .form-group label {
+            font-weight: 600;
+            color: #30205d;
+            font-size: 14px;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            box-sizing: border-box;
+            width: 100%;
+            padding: 13px 14px;
+            border: 1px solid #dcd8e9;
+            border-radius: 10px;
+            font-size: 15px;
+            font-family: Arial, sans-serif;
+            background: #fcfbff;
+            color: #253047;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            border-color: #7654c7;
+            box-shadow: 0 0 0 3px rgba(118, 84, 199, 0.12);
+        }
+
+        .form-group textarea {
+            min-height: 130px;
+            resize: vertical;
+        }
+
+        .form-note {
+            color: #7a8292;
+            font-size: 12px;
+            line-height: 1.5;
+        }
+
+        .submit-button {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            background: #6941c6;
+            color: white;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.2s;
+        }
+
+        .submit-button:hover {
+            background: #5130a5;
+            transform: translateY(-1px);
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-bottom: 25px;
+            color: #6941c6;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .back-link:hover {
+            text-decoration: underline;
+        }
+
+        .report-footer {
+            text-align: center;
+            padding: 25px 15px;
+            color: #7a8292;
+            font-size: 13px;
+        }
+
+        @media (max-width: 600px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+                gap: 0;
+            }
+
+            .form-group.full-width {
+                grid-column: auto;
+            }
+
+            .report-card {
+                padding: 23px 18px;
+            }
+
+            .report-header h1 {
+                font-size: 30px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <nav>
+        <a href="/" class="logo">CivicFix.</a>
+        <span class="nav-text">Building Better Communities</span>
+    </nav>
+
+    <main class="report-container">
+        <a href="/" class="back-link">← Back to Home</a>
+
+        <div class="report-header">
+            <h1>Report a Community Issue</h1>
+            <p>
+                Spotted a problem in your neighbourhood?
+                Share the details so your community can work toward a solution.
+            </p>
+        </div>
+
+        <section class="report-card">
+
+            {% if success %}
+            <div class="success-message" role="status">
+                <strong>✓ Report Submitted Successfully!</strong>
+                <p>
+                    Thank you for helping improve your community.
+                    Your issue has been saved and is awaiting review.
+                </p>
+            </div>
+            {% endif %}
+
+            <form action="{{ url_for('report_issue') }}" method="POST">
+                <div class="form-grid">
+
+                    <div class="form-group">
+                        <label for="title">Issue Title *</label>
+                        <input
+                            type="text"
+                            id="title"
+                            name="title"
+                            placeholder="e.g. Damaged road near school"
+                            maxlength="120"
+                            required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="category">Issue Category *</label>
+                        <select id="category" name="category" required>
+                            <option value="">Select a category</option>
+                            <option value="Roads">Damaged Roads</option>
+                            <option value="Waste">Garbage & Waste</option>
+                            <option value="Streetlights">Broken Streetlights</option>
+                            <option value="Water">Water & Leakage</option>
+                            <option value="Drainage">Drainage Problems</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group full-width">
+                        <label for="location">Issue Location *</label>
+                        <input
+                            type="text"
+                            id="location"
+                            name="location"
+                            placeholder="Enter street, area or neighbourhood"
+                            maxlength="250"
+                            required>
+                        <span class="form-note">
+                            Provide a clear location so the issue can be identified.
+                        </span>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="priority">Priority Level *</label>
+                        <select id="priority" name="priority" required>
+                            <option value="">Select priority</option>
+                            <option value="Low">Low</option>
+                            <option value="Medium">Medium</option>
+                            <option value="High">High</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="name">Your Name *</label>
+                        <input
+                            type="text"
+                            id="name"
+                            name="reporter_name"
+                            placeholder="Enter your name"
+                            maxlength="100"
+                            required>
+                    </div>
+
+                    <div class="form-group full-width">
+                        <label for="description">Issue Description *</label>
+                        <textarea
+                            id="description"
+                            name="description"
+                            placeholder="Describe the problem, where it occurs and how it affects the community..."
+                            maxlength="3000"
+                            required></textarea>
+                    </div>
+
+                </div>
+
+                <button type="submit" class="submit-button">
+                    Submit Issue Report →
+                </button>
+            </form>
+        </section>
+    </main>
+
+    <footer class="report-footer">
+        CivicFix. — Building Better Communities
+    </footer>
+</body>
+</html>

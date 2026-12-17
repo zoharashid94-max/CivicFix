@@ -1,0 +1,552 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reported Issues | CivicFix</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        .issues-container {
+            max-width: 1150px;
+            margin: 45px auto;
+            padding: 0 22px;
+        }
+
+        .issues-header {
+            text-align: center;
+            margin-bottom: 35px;
+        }
+
+        .issues-header h1 {
+            color: #30205d;
+            font-size: 38px;
+            margin-bottom: 12px;
+        }
+
+        .issues-header p {
+            color: #657085;
+            line-height: 1.7;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-bottom: 25px;
+            color: #6941c6;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .back-link:hover {
+            text-decoration: underline;
+        }
+
+        .filter-panel {
+            background: white;
+            border: 1px solid #ece8f7;
+            border-radius: 16px;
+            padding: 22px;
+            margin-bottom: 28px;
+            box-shadow: 0 6px 22px rgba(40, 25, 80, 0.05);
+        }
+
+        .filter-heading {
+            margin: 0 0 18px;
+            color: #30205d;
+            font-size: 18px;
+        }
+
+        .filter-form {
+            display: grid;
+            grid-template-columns: minmax(200px, 2fr) 1fr 1fr auto auto;
+            gap: 12px;
+            align-items: end;
+        }
+
+        .filter-field label {
+            display: block;
+            color: #51476b;
+            font-size: 12px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .filter-field input,
+        .filter-field select {
+            width: 100%;
+            min-width: 0;
+            height: 44px;
+            padding: 0 12px;
+            border: 1px solid #ded7ed;
+            border-radius: 9px;
+            background: #fff;
+            color: #30205d;
+            font-size: 13px;
+            outline: none;
+        }
+
+        .filter-field input:focus,
+        .filter-field select:focus {
+            border-color: #6941c6;
+            box-shadow: 0 0 0 3px rgba(105, 65, 198, 0.10);
+        }
+
+        .filter-button,
+        .clear-button,
+        .report-button {
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 44px;
+            padding: 11px 16px;
+            border-radius: 9px;
+            font-size: 13px;
+            font-weight: 700;
+            text-decoration: none;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: background 0.2s, color 0.2s;
+        }
+
+        .filter-button {
+            border: 1px solid #6941c6;
+            background: #6941c6;
+            color: white;
+        }
+
+        .filter-button:hover,
+        .report-button:hover {
+            background: #5130a5;
+        }
+
+        .clear-button {
+            border: 1px solid #ded7ed;
+            background: white;
+            color: #6941c6;
+        }
+
+        .clear-button:hover {
+            background: #f5f1ff;
+        }
+
+        .issues-summary {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .issues-count {
+            color: #30205d;
+            font-size: 17px;
+            font-weight: 700;
+        }
+
+        .report-button {
+            border: none;
+            background: #6941c6;
+            color: white;
+        }
+
+        .issue-list {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 22px;
+        }
+
+        .issue-card {
+            background: white;
+            border: 1px solid #ece8f7;
+            border-radius: 18px;
+            padding: 25px;
+            box-shadow: 0 8px 28px rgba(40, 25, 80, 0.06);
+            transition: transform 0.2s, box-shadow 0.2s;
+            overflow-wrap: anywhere;
+        }
+
+        .issue-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 32px rgba(40, 25, 80, 0.10);
+        }
+
+        .issue-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .issue-number {
+            color: #7654c7;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+
+        .priority,
+        .status {
+            display: inline-block;
+            padding: 6px 11px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .priority-high {
+            color: #b42318;
+            background: #fee4e2;
+        }
+
+        .priority-medium {
+            color: #b54708;
+            background: #fef0c7;
+        }
+
+        .priority-low {
+            color: #027a48;
+            background: #d1fadf;
+        }
+
+        .status-pending {
+            color: #6941c6;
+            background: #f0eaff;
+        }
+
+        .status-in-progress {
+            color: #175cd3;
+            background: #dbeafe;
+        }
+
+        .status-resolved {
+            color: #027a48;
+            background: #d1fadf;
+        }
+
+        .issue-card h2 {
+            color: #30205d;
+            font-size: 21px;
+            line-height: 1.4;
+            margin: 0 0 14px;
+        }
+
+        .issue-description {
+            color: #596579;
+            font-size: 14px;
+            line-height: 1.8;
+            margin-bottom: 20px;
+            white-space: pre-line;
+        }
+
+        .issue-details {
+            border-top: 1px solid #eeeaf6;
+            padding-top: 16px;
+            display: grid;
+            gap: 12px;
+        }
+
+        .detail-row {
+            display: flex;
+            gap: 9px;
+            color: #596579;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .detail-label {
+            color: #30205d;
+            font-weight: 700;
+            min-width: 78px;
+        }
+
+        .issue-bottom {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 20px;
+            padding-top: 15px;
+            border-top: 1px solid #eeeaf6;
+        }
+
+        .status-label {
+            color: #7a8292;
+            font-size: 12px;
+            margin-right: 5px;
+        }
+
+        .issue-date {
+            color: #7a8292;
+            font-size: 12px;
+        }
+
+        .empty-state {
+            text-align: center;
+            background: white;
+            border: 1px solid #ece8f7;
+            border-radius: 18px;
+            padding: 55px 20px;
+            grid-column: 1 / -1;
+        }
+
+        .empty-state h2 {
+            color: #30205d;
+            margin-bottom: 10px;
+        }
+
+        .empty-state p {
+            color: #657085;
+            line-height: 1.7;
+            margin-bottom: 22px;
+        }
+
+        .issues-footer {
+            text-align: center;
+            padding: 25px 15px;
+            color: #7a8292;
+            font-size: 13px;
+        }
+
+        @media (max-width: 1000px) {
+            .filter-form {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .filter-field:first-child {
+                grid-column: 1 / -1;
+            }
+        }
+
+        @media (max-width: 750px) {
+            .issue-list {
+                grid-template-columns: 1fr;
+            }
+
+            .issues-header h1 {
+                font-size: 30px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .issue-card {
+                padding: 20px 16px;
+            }
+
+            .issues-summary {
+                align-items: stretch;
+                flex-direction: column;
+            }
+
+            .report-button {
+                text-align: center;
+            }
+
+            .filter-form {
+                grid-template-columns: 1fr;
+            }
+
+            .filter-field:first-child {
+                grid-column: auto;
+            }
+
+            .filter-button,
+            .clear-button {
+                width: 100%;
+            }
+
+            .filter-panel {
+                padding: 17px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav>
+        <a href="/" class="logo" style="text-decoration: none;">CivicFix.</a>
+        <span class="nav-text">Building Better Communities</span>
+    </nav>
+
+    <main class="issues-container">
+
+        <a href="/" class="back-link">← Back to Home</a>
+
+        <header class="issues-header">
+            <h1>Community Issues</h1>
+            <p>
+                Explore reported problems in the community and follow
+                their current status as they move toward resolution.
+            </p>
+        </header>
+
+        <section class="filter-panel">
+            <h2 class="filter-heading">Find a Community Issue</h2>
+
+            <form class="filter-form"
+                  action="{{ url_for('all_issues') }}"
+                  method="GET">
+
+                <div class="filter-field">
+                    <label for="search">Search Reports</label>
+                    <input
+                        type="search"
+                        id="search"
+                        name="search"
+                        placeholder="Search title, location or description..."
+                        value="{{ search|default('') }}"
+                    >
+                </div>
+
+                <div class="filter-field">
+                    <label for="category">Category</label>
+                    <select id="category" name="category">
+                        <option value="">All Categories</option>
+                        <option value="Roads" {% if selected_category|default('') == 'Roads' %}selected{% endif %}>Roads</option>
+                        <option value="Waste" {% if selected_category|default('') == 'Waste' %}selected{% endif %}>Waste</option>
+                        <option value="Streetlights" {% if selected_category|default('') == 'Streetlights' %}selected{% endif %}>Streetlights</option>
+                        <option value="Water" {% if selected_category|default('') == 'Water' %}selected{% endif %}>Water</option>
+                        <option value="Drainage" {% if selected_category|default('') == 'Drainage' %}selected{% endif %}>Drainage</option>
+                        <option value="Other" {% if selected_category|default('') == 'Other' %}selected{% endif %}>Other</option>
+                    </select>
+                </div>
+
+                <div class="filter-field">
+                    <label for="priority">Priority</label>
+                    <select id="priority" name="priority">
+                        <option value="">All Priorities</option>
+                        <option value="High" {% if selected_priority|default('') == 'High' %}selected{% endif %}>High</option>
+                        <option value="Medium" {% if selected_priority|default('') == 'Medium' %}selected{% endif %}>Medium</option>
+                        <option value="Low" {% if selected_priority|default('') == 'Low' %}selected{% endif %}>Low</option>
+                    </select>
+                </div>
+
+                <button type="submit" class="filter-button">
+                    Search
+                </button>
+
+                <a href="{{ url_for('all_issues') }}" class="clear-button">
+                    Clear
+                </a>
+
+            </form>
+        </section>
+
+        <div class="issues-summary">
+            <div class="issues-count">
+                {{ issues|length }}
+                Report{{ '' if issues|length == 1 else 's' }} Found
+            </div>
+
+            <a href="{{ url_for('report_issue') }}" class="report-button">
+                + Report a New Issue
+            </a>
+        </div>
+
+        <section class="issue-list">
+
+            {% if issues %}
+
+                {% for issue in issues %}
+
+                    <article class="issue-card">
+
+                        <div class="issue-top">
+                            <span class="issue-number">
+                                ISSUE #{{ issue['id'] }}
+                            </span>
+
+                            <span class="priority priority-{{ issue['priority']|lower }}">
+                                {{ issue['priority'] }} Priority
+                            </span>
+                        </div>
+
+                        <h2>{{ issue['title'] }}</h2>
+
+                        <p class="issue-description">{{ issue['description'] }}</p>
+
+                        <div class="issue-details">
+
+                            <div class="detail-row">
+                                <span class="detail-label">Category</span>
+                                <span>
+                                    {% if issue['category'] == 'Roads' %}
+                                        Damaged Roads
+                                    {% elif issue['category'] == 'Waste' %}
+                                        Garbage &amp; Waste
+                                    {% elif issue['category'] == 'Streetlights' %}
+                                        Broken Streetlights
+                                    {% elif issue['category'] == 'Water' %}
+                                        Water &amp; Leakage
+                                    {% elif issue['category'] == 'Drainage' %}
+                                        Drainage Problems
+                                    {% else %}
+                                        {{ issue['category'] }}
+                                    {% endif %}
+                                </span>
+                            </div>
+
+                            <div class="detail-row">
+                                <span class="detail-label">Location</span>
+                                <span>{{ issue['location'] }}</span>
+                            </div>
+
+                            <div class="detail-row">
+                                <span class="detail-label">Reported by</span>
+                                <span>{{ issue['reporter_name'] }}</span>
+                            </div>
+
+                        </div>
+
+                        <div class="issue-bottom">
+                            <div>
+                                <span class="status-label">Current Status</span>
+
+                                <span class="status status-{{ issue['status']|lower|replace(' ', '-') }}">
+                                    {{ issue['status'] }}
+                                </span>
+                            </div>
+
+                            <span class="issue-date">
+                                {{ issue['created_at'] }}
+                            </span>
+                        </div>
+
+                    </article>
+
+                {% endfor %}
+
+            {% else %}
+
+                <div class="empty-state">
+                    <h2>No Matching Issues Found</h2>
+                    <p>
+                        We couldn't find any reports matching your search
+                        or selected filters. Try different keywords or clear
+                        the filters to see all community reports.
+                    </p>
+
+                    <a href="{{ url_for('all_issues') }}" class="report-button">
+                        View All Issues
+                    </a>
+                </div>
+
+            {% endif %}
+
+        </section>
+
+    </main>
+
+    <footer class="issues-footer">
+        CivicFix. — Building Better Communities
+    </footer>
+
+</body>
+</html>
