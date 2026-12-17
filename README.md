@@ -131,6 +131,3 @@ The application supports Roads, Waste, Streetlights, Water, Drainage, and Other.
 
 Reports can be marked as **Pending** or **Resolved** by an authenticated administrator.
 
-
-
-CivicFix — Small actions, meaningful change.
